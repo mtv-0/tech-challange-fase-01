@@ -26,23 +26,23 @@ A AUC-ROC mede se o modelo atribui scores maiores aos clientes que de fato cance
 
 ## Métricas de negócio
 
-1. **Recall de churners**  
-   Meta operacional inicial: identificar a maior parte dos cancelamentos reais, mesmo com mais falsos positivos. Uma campanha de retenção costuma ser mais barata do que perder o cliente.
+1. **Captura nos 20% (principal)**  
+   De todos os cancelamentos, quantos estão entre os 20% de clientes com maior risco. Esses clientes entram na fila de retenção. Uma lista aleatória capturaria cerca de 20%, então o modelo precisa superar isso com folga. Contatar 20% da base é uma hipótese do grupo sobre a capacidade da equipe.
 
-2. **Clientes em risco por faixa de score**  
-   Exemplo de uso: top 20% de maior probabilidade entram na fila de retenção.
+2. **Recall de churners**  
+   Meta operacional inicial: identificar a maior parte dos cancelamentos reais, mesmo com mais falsos positivos. Uma campanha de retenção costuma ser mais barata do que perder o cliente.
 
 3. **Impacto financeiro aproximado**  
    `clientes_salvos ≈ TP × taxa_sucesso_retencao`  
    `receita_preservada ≈ clientes_salvos × MonthlyCharges × meses_restantes`  
-   Os valores exatos de custo de oferta e LTV não estão no dataset; o cálculo fica como estimativa para a diretoria.
+   O custo dos contatos entra como desconto nessa conta. Os valores exatos de custo de oferta e LTV não estão no dataset; o cálculo usa as hipóteses do grupo, descritas no [ML Canvas](ml_canvas.md), e fica como estimativa para a diretoria.
 
 ## Limiar de decisão
 
-O baseline usa limiar **0,5** com `class_weight="balanced"`. Na Etapa 2 o grupo pode revisar o limiar com base em precision/recall, sem mudar a métrica principal de comparação (AUC-ROC).
+O baseline usa limiar **0,5** com `class_weight="balanced"`. O modelo campeão não usa pesos, e o limiar dele é **0,28**: o de maior retorno simulado na validação cruzada, com as hipóteses do grupo. A métrica principal de comparação continua sendo a AUC-ROC.
 
-## O que fica para as próximas etapas
+## Onde estão os resultados
 
-- Repetir as mesmas métricas para Random Forest e MLP
-- Validação cruzada
-- Tabela comparativa e escolha do campeão
+- Comparação dos três modelos, por validação cruzada: `models/comparacao_modelos.csv`
+- Limiar e resultado final no teste: `models/model_metadata.json`
+- Leitura dos resultados: [`notebooks/02_modelagem.ipynb`](../notebooks/02_modelagem.ipynb)

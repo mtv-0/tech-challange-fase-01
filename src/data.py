@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-from urllib.request import urlretrieve
+from urllib.request import urlopen
 
 import pandas as pd
 
@@ -18,12 +18,14 @@ from src.config import (
 )
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as file:
-        for chunk in iter(lambda: file.read(8192), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def _check_sha256(content: bytes, expected_sha256: str, source: str | Path) -> None:
+    """Interrompe se o conteúdo não for exatamente o esperado."""
+    actual = hashlib.sha256(content).hexdigest()
+    if actual != expected_sha256:
+        raise ValueError(
+            f"Checksum inesperado para {source}: {actual}. "
+            f"Esperado: {expected_sha256}."
+        )
 
 
 def download_raw_data(
@@ -31,17 +33,20 @@ def download_raw_data(
     url: str = DATA_URL,
     expected_sha256: str = DATA_SHA256,
 ) -> Path:
-    """Baixa o CSV bruto se ele ainda não existir e confere o checksum."""
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if not destination.exists():
-        urlretrieve(url, destination)
+    """Baixa o CSV bruto se ele ainda não existir e confere o checksum.
 
-    actual = _sha256(destination)
-    if actual != expected_sha256:
-        raise ValueError(
-            f"Checksum inesperado para {destination}: {actual}. "
-            f"Esperado: {expected_sha256}."
-        )
+    O download só é gravado depois da conferência. Um arquivo que já existe é
+    conferido, mas nunca substituído.
+    """
+    if destination.exists():
+        _check_sha256(destination.read_bytes(), expected_sha256, destination)
+        return destination
+
+    with urlopen(url, timeout=60) as response:
+        content = response.read()
+    _check_sha256(content, expected_sha256, url)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(content)
     return destination
 
 
@@ -58,7 +63,7 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     Decisões:
     - `TotalCharges` vem como texto e tem 11 valores em branco, todos com
       `tenure = 0` (clientes novos). Esses casos viram 0.0.
-    - `Churn` é convertido para 1 (Yes) e 0 (No).
+    - `Churn` é convertido para 1 (Yes) e 0 (No). Qualquer outro valor é erro.
     - `customerID` é mantido para rastreio e removido só na modelagem.
     """
     cleaned = df.copy()
@@ -76,7 +81,10 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
         )
 
     if cleaned[TARGET_COL].dtype == object or str(cleaned[TARGET_COL].dtype) == "str":
-        cleaned[TARGET_COL] = (cleaned[TARGET_COL] == "Yes").astype(int)
+        target = cleaned[TARGET_COL].map({"Yes": 1, "No": 0})
+        if target.isna().any():
+            raise ValueError("Churn deve conter apenas 'Yes' ou 'No'.")
+        cleaned[TARGET_COL] = target.astype(int)
 
     cleaned = cleaned.drop_duplicates()
     return cleaned.reset_index(drop=True)

@@ -30,10 +30,12 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Segredos
 .env
 .env.*
+User.txt
 
 # Artefatos gerados (podem ser recriados pelos scripts)
 data/processed/*

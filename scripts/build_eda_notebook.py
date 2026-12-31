@@ -77,7 +77,7 @@ FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 pd.set_option("display.max_columns", 50)
 
 print(f"Seed fixada: {RANDOM_STATE}")
-print(f"Raiz do projeto: {ROOT}")
+print(f"Pasta do projeto: {ROOT.name}")
 """
         ),
         md(
@@ -151,10 +151,26 @@ plt.show()
 A base é desbalanceada: cerca de **26,5%** cancelaram. Um modelo que sempre prevê "não cancela" teria acurácia próxima de 73,5% e recall zero na classe de interesse. Por isso a acurácia não será a métrica principal.
 """
         ),
-        md("## 4. Variáveis numéricas"),
         code(
             """
 df = clean_data(raw)
+mensalidades = df["MonthlyCharges"]
+cancelou = df["Churn"] == 1
+total = mensalidades.sum()
+perdido = mensalidades[cancelou].sum()
+print(f"Cobranças mensais de todos os clientes: {total:,.0f}".replace(",", "."))
+print(f"Cobranças mensais de quem cancelou: {perdido:,.0f}".replace(",", "."), f"({perdido / total:.1%})")
+print(f"Mensalidade média de quem cancelou: {mensalidades[cancelou].mean():.2f}")
+"""
+        ),
+        md(
+            """
+Quem cancelou era 26,5% dos clientes, mas **30,5% das cobranças mensais**: 139 mil de 456 mil. Cada um pagava em média 74,44 por mês. A base não informa a moeda.
+"""
+        ),
+        md("## 4. Variáveis numéricas"),
+        code(
+            """
 num_cols = ["tenure", "MonthlyCharges", "TotalCharges"]
 df[num_cols].describe().T
 """
@@ -175,6 +191,16 @@ df.groupby("Churn")[num_cols].median().rename(index={0: "Não", 1: "Sim"})
         md(
             """
 Clientes que cancelam têm **tenure bem menor** (mediana 10 meses contra 38) e **mensalidade maior**. `TotalCharges` acompanha o tempo de casa, então não deve ser lido isoladamente.
+"""
+        ),
+        code(
+            """
+df[num_cols].corr().round(2)
+"""
+        ),
+        md(
+            """
+A correlação confirma: `TotalCharges` anda junto com `tenure` (0,83). Essa repetição pouco atrapalha a previsão, mas torna arriscado interpretar sozinho o coeficiente de cada uma.
 """
         ),
         md("## 5. Variáveis categóricas e taxa de churn"),
@@ -224,6 +250,30 @@ for coluna, ax in pares:
 fig.tight_layout()
 fig.savefig(FIGURES_DIR / "taxa_churn_categoricas.png", dpi=120)
 plt.show()
+"""
+        ),
+        md(
+            """
+### Quais variáveis mais separam os clientes
+
+Para cada variável categórica, a tabela compara o grupo que menos cancela com o que mais cancela.
+"""
+        ),
+        code(
+            """
+categoricas = [c for c in df.columns if c not in num_cols + ["customerID", "Churn"]]
+taxas = {c: df.groupby(c)["Churn"].mean().mul(100) for c in categoricas}
+separacao = pd.DataFrame({
+    "menor taxa (%)": {c: t.min() for c, t in taxas.items()},
+    "maior taxa (%)": {c: t.max() for c, t in taxas.items()},
+})
+separacao["diferença (pontos)"] = separacao["maior taxa (%)"] - separacao["menor taxa (%)"]
+separacao.sort_values("diferença (pontos)", ascending=False).round(1)
+"""
+        ),
+        md(
+            """
+A tabela olha uma variável de cada vez, então parte da diferença pode vir de outra que anda junto. São associações: não provam que mudar o contrato ou o pagamento evitaria a saída.
 """
         ),
         md(

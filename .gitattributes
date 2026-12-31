@@ -1,0 +1,2 @@
+# Mantém a base byte a byte igual à original, para a conferência do SHA-256.
+data/raw/*.csv -text

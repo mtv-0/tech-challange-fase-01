@@ -1,16 +1,3 @@
-# Etapa 1 — EDA e baseline
-pandas==3.1.2
-numpy==2.6.0
-scikit-learn==1.10.0
-matplotlib==3.11.2
-seaborn==0.13.2
-joblib==1.6.0
-jupyter==1.1.1
-nbformat==5.11.1
-ipykernel==7.4.0
-
-# Etapas seguintes (API e testes) — descomentar quando forem implementadas
-# fastapi
-# uvicorn
-# pytest
-# httpx
+# As dependências e as versões ficam no pyproject.toml.
+# Este arquivo instala tudo: o projeto, a API, os testes e os notebooks.
+-e .[dev]

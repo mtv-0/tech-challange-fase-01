@@ -24,4 +24,23 @@ São 7.043 clientes de uma operadora fictícia, com 21 colunas (atributos demogr
 python scripts/download_data.py
 ```
 
-O script confere o checksum. Se o arquivo já existir e estiver íntegro, nada é baixado outra vez.
+O script confere o checksum antes de gravar o arquivo. Se ele já existir e estiver íntegro, nada é baixado outra vez.
+
+## Colunas
+
+| Grupo | Colunas |
+|---|---|
+| Identificador, fora do modelo | `customerID` |
+| Perfil | `gender`, `SeniorCitizen`, `Partner`, `Dependents` |
+| Tempo de casa, em meses | `tenure` |
+| Telefone | `PhoneService`, `MultipleLines` |
+| Internet e serviços | `InternetService`, `OnlineSecurity`, `OnlineBackup`, `DeviceProtection`, `TechSupport`, `StreamingTV`, `StreamingMovies` |
+| Contrato e pagamento | `Contract`, `PaperlessBilling`, `PaymentMethod` |
+| Cobrança | `MonthlyCharges`, `TotalCharges` |
+| Alvo | `Churn`: "Yes" para quem cancelou, "No" para quem ficou |
+
+## Cuidados
+
+- `TotalCharges` vem como texto e está em branco em 11 clientes, todos com `tenure` igual a 0. A limpeza troca esses vazios por 0.
+- `Churn` só pode ter "Yes" ou "No". Qualquer outro valor interrompe a limpeza com um erro.
+- A base não traz datas, moeda nem o resultado de campanhas de retenção.

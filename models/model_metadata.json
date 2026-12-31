@@ -1,0 +1,36 @@
+{
+  "modelo": "Regressão Logística",
+  "corte": 0.28,
+  "hipoteses": {
+    "contact_cost": 50.0,
+    "success_rate": 0.2,
+    "months_preserved": 12
+  },
+  "teste": {
+    "auc_roc": 0.8421349040274871,
+    "pr_auc": 0.6343385058492537,
+    "f1": 0.6211312700106724,
+    "recall": 0.7780748663101604,
+    "precisao": 0.5168738898756661,
+    "captura_20": 0.49732620320855614,
+    "clientes": 1409,
+    "contatos": 563,
+    "matriz_confusao": {
+      "ficou_sem_alerta": 763,
+      "ficou_com_alerta": 272,
+      "cancelou_sem_alerta": 83,
+      "cancelou_com_alerta": 291
+    },
+    "retorno": 25406.23999999999,
+    "retorno_corte_050": 23547.119999999995,
+    "retorno_contatar_todos": -5134.239999999991
+  },
+  "contribuicoes_medias": {
+    "contrato": 0.10844203626479734,
+    "tempo_de_casa": 1.6395199795671464e-17,
+    "internet_e_mensalidade": -0.15053767891382444,
+    "protecao_e_suporte": -0.21900384035305134,
+    "pagamento": -0.16973594394854366,
+    "telefone": -0.27390849455693134
+  }
+}
